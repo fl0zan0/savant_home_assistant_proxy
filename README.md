@@ -41,7 +41,11 @@ This is a simple TCP proxy that allows your Savant system to communicate with Ho
 #### Finding Entity IDs in Home Assistant:
 - Go to **Settings** > **Devices & Services** > **Entities** in Home Assistant.
 - Use the search function to locate the specific device entities you want to link with your Savant system.
-- Copy the **Entity ID** of the device (e.g., `light.living_room_lamp`) and add it to the corresponding location in the Savant system.
+- Copy the **Entity ID** of the device (e.g., `light.living_room_lamp`) and enter it in the Savant data table **with the dot replaced by two underscores**: `light__living_room_lamp`.
+  - Savant scenes keep only what follows the last dot of a state name, so a load addressed `light.living_room_lamp` is silently dropped from scenes.
+  - The proxy (2.3.59 and later) turns the first `__` back into a dot for Home Assistant, and sends feedback under the Savant name.
+  - Addresses with a dot still work for control and feedback, but not in scenes.
+  - Use the same form everywhere for a given entity.
 
 ### Step 6: Verify the Integration
 Once you have set up the Ethernet connection and added the entity IDs, test the system to ensure that your Savant system is communicating correctly with Home Assistant.
