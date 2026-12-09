@@ -707,6 +707,11 @@ class Hass
 
   POSTFIX = "\n"
   VALID_ENTITY_ID = /\A[a-z0-9_]+\.[a-z0-9_]+\z/
+  # Dot-free address for Blueprint: light__escalier_2 = light.escalier_2.
+  # Savant scenes keep only what follows the last dot of a state name, so a
+  # load addressed light.escalier_2 is lost from scenes. A domain never holds
+  # "__", so the first "__" is the dot.
+  DOTLESS_ENTITY_ID = /\A([a-z0-9]+(?:_[a-z0-9]+)*)__([a-z0-9_]+)\z/
 
   def initialize(hass_address, token, client, filter = ['all'])
     LOG.debug([:connecting_to, hass_address])
@@ -729,7 +734,8 @@ class Hass
   end
 
   def subscribe_entities(*entity_id)
-    entity_array = entity_id.flatten.map(&:to_s).reject(&:empty?).uniq
+    entity_array = entity_id.flatten.map(&:to_s).reject(&:empty?)
+                            .map { |e| register_dotless(e) }.uniq
     # Home Assistant rejects the whole request if one ID is not domain.object_id
     invalid = entity_array.grep_v(VALID_ENTITY_ID)
     LOG.error([:invalid_entity_ids_skipped, invalid]) unless invalid.empty?
@@ -794,8 +800,23 @@ class Hass
     LOG.debug([:substitute_id, @substitute_id])
   end
 
+  # light__escalier_2 -> light.escalier_2, remembered as a substitution so that
+  # feedback comes back under the name Savant uses.
+  def register_dotless(name)
+    m = DOTLESS_ENTITY_ID.match(name)
+    return name unless m
+
+    entity = "#{m[1]}.#{m[2]}"
+    unless @substitute_id[name] == entity
+      @substitute_id[name] = entity
+      @id_substitute[entity] = name
+      LOG.info([:dotless_entity_id, name, entity])
+    end
+    entity
+  end
+
   def send_hass_request(cmd, *params)
-    params[0] = @substitute_id[params.first] || params.first
+    params[0] = @substitute_id[params.first] || register_dotless(params.first.to_s) unless params.empty?
     send(cmd, *params)
   end
 
