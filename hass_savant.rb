@@ -196,9 +196,13 @@ module HassMessageParsingMethods
     # Convert parent_keys array to a comma-separated string
     joined_parents = data_hash[:parent_keys].join('_')
 
+    # A dot-free address (light__x) goes back under that name: the profile
+    # names its states after entity_id.
+    eid = (@dotless && @dotless[data_hash[:entity_id]]) || data_hash[:entity_id]
+
     # Construct final string
     output = [
-      "entity_id=#{data_hash[:entity_id]}",
+      "entity_id=#{eid}",
       "substitute_id=#{@id_substitute[data_hash[:entity_id]]}",
       "parent_keys=#{joined_parents}",
       "attr_name=#{data_hash[:attr_name]}",
@@ -724,6 +728,7 @@ class Hass
     @auth_required = true
     @substitute_id = {}
     @id_substitute = {}
+    @dotless = {}
     @authed_queue = []
     @id = 0
     # Subscriptions Savant asked for, replayed after each Home Assistant reconnect
@@ -810,6 +815,7 @@ class Hass
     unless @substitute_id[name] == entity
       @substitute_id[name] = entity
       @id_substitute[entity] = name
+      @dotless[entity] = name
       LOG.info([:dotless_entity_id, name, entity])
     end
     entity
