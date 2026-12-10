@@ -1,6 +1,6 @@
-# Savant Home Assistant Proxy 2 Test
+# Savant Home Assistant Proxy
 
-Based on Benumc repo for tests
+Based on Benumc repo.
 
 This is a simple TCP proxy that allows your Savant system to communicate with Home Assistant.
 
@@ -23,7 +23,7 @@ This is a simple TCP proxy that allows your Savant system to communicate with Ho
 2. Follow any configuration instructions provided within the add-on settings.
 
 ### Step 3: Download and Import the Savant Profile
-1. Download the `hass_savant.xml` file from the repository:
+1. Download the `hass_savant.xml` file from the repository, in `Savant Profiles/componentProfiles/hass_savant.xml`.
 2. Import this profile into your Savant system’s blueprint:
 - Go to your Savant System’s **Blueprint Manager**.
 - Add the `Hass Savant` profile to your configuration.
@@ -53,3 +53,7 @@ Once you have set up the Ethernet connection and added the entity IDs, test the 
 ---
 
 For more details and troubleshooting, please refer to the official documentation or open an issue in this repository.
+
+## Credits
+
+This add-on is based on the work of [benumc](https://github.com/benumc) on [savant_home_assistant_proxy_2](https://github.com/benumc/savant_home_assistant_proxy_2).
