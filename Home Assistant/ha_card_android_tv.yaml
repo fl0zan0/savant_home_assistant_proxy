@@ -1,0 +1,370 @@
+# Carte Home Assistant de la TCL (Android TV Remote). Générée le 13/11/2026, non testée dans HA.
+type: vertical-stack
+cards:
+  - type: entities
+    entities:
+      - entity: remote.smart_tv_pro
+  - square: true
+    columns: 3
+    type: grid
+    cards:
+      - type: button
+        show_icon: false
+        tap_action:
+          action: none
+        hold_action:
+          action: none
+      - type: button
+        icon: mdi:arrow-up-bold
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: DPAD_UP
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        show_icon: false
+        tap_action:
+          action: none
+        hold_action:
+          action: none
+      - type: button
+        icon: mdi:arrow-left-bold
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: DPAD_LEFT
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        icon: mdi:circle
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: DPAD_CENTER
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: DPAD_CENTER
+            hold_secs: 0.5
+          target:
+            entity_id: remote.smart_tv_pro
+      - type: button
+        icon: mdi:arrow-right-bold
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: DPAD_RIGHT
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        icon: mdi:arrow-left
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: BACK
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: BACK
+            hold_secs: 0.5
+          target:
+            entity_id: remote.smart_tv_pro
+      - type: button
+        icon: mdi:arrow-down-bold
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: DPAD_DOWN
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        icon: mdi:home-outline
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: HOME
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: HOME
+            hold_secs: 0.5
+          target:
+            entity_id: remote.smart_tv_pro
+  - square: false
+    columns: 3
+    type: grid
+    cards:
+      - type: button
+        icon: mdi:skip-previous
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: MEDIA_PREVIOUS
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: MEDIA_REWIND
+          target:
+            entity_id: remote.smart_tv_pro
+      - type: button
+        icon: mdi:play-pause
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: MEDIA_PLAY_PAUSE
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: MEDIA_STOP
+          target:
+            entity_id: remote.smart_tv_pro
+      - type: button
+        icon: mdi:skip-next
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: MEDIA_NEXT
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: MEDIA_FAST_FORWARD
+          target:
+            entity_id: remote.smart_tv_pro
+      - type: button
+        icon: mdi:volume-off
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: MUTE
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        icon: mdi:volume-medium
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: VOLUME_DOWN
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        icon: mdi:volume-high
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: VOLUME_UP
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        icon: mdi:minus-box
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: CHANNEL_DOWN
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        show_icon: false
+        tap_action:
+          action: none
+        hold_action:
+          action: none
+      - type: button
+        icon: mdi:plus-box
+        tap_action:
+          action: perform-action
+          perform_action: remote.send_command
+          data:
+            command: CHANNEL_UP
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+  - square: false
+    columns: 3
+    type: grid
+    cards:
+      - type: button
+        name: HDMI 1
+        icon: mdi:hdmi-port
+        tap_action:
+          action: perform-action
+          perform_action: remote.turn_on
+          data:
+            activity: content://android.media.tv/passthrough/com.tcl.tvinput%2F.passthroughinput.TvPassThroughService%2FHW1413744128
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        name: HDMI 2
+        icon: mdi:hdmi-port
+        tap_action:
+          action: perform-action
+          perform_action: remote.turn_on
+          data:
+            activity: content://android.media.tv/passthrough/com.tcl.tvinput%2F.passthroughinput.TvPassThroughService%2FHW1413744384
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        name: HDMI 3
+        icon: mdi:hdmi-port
+        tap_action:
+          action: perform-action
+          perform_action: remote.turn_on
+          data:
+            activity: content://android.media.tv/passthrough/com.tcl.tvinput%2F.passthroughinput.TvPassThroughService%2FHW1413744640
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        name: HDMI 4
+        icon: mdi:hdmi-port
+        tap_action:
+          action: perform-action
+          perform_action: remote.turn_on
+          data:
+            activity: content://android.media.tv/passthrough/com.tcl.tvinput%2F.passthroughinput.TvPassThroughService%2FHW1413745664
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        name: AV
+        icon: mdi:video-input-component
+        tap_action:
+          action: perform-action
+          perform_action: remote.turn_on
+          data:
+            activity: content://android.media.tv/passthrough/com.tcl.tvinput%2F.passthroughinput.TvPassThroughService%2FHW1413743104
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        name: TV
+        icon: mdi:television-classic
+        tap_action:
+          action: perform-action
+          perform_action: remote.turn_on
+          data:
+            activity: content://android.media.tv/channel
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+  - square: false
+    columns: 3
+    type: grid
+    cards:
+      - type: button
+        name: Netflix
+        icon: mdi:netflix
+        tap_action:
+          action: perform-action
+          perform_action: remote.turn_on
+          data:
+            activity: https://www.netflix.com/title
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        name: YouTube
+        icon: mdi:youtube
+        tap_action:
+          action: perform-action
+          perform_action: remote.turn_on
+          data:
+            activity: vnd.youtube.launch://
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        name: Prime Video
+        icon: mdi:play-box
+        tap_action:
+          action: perform-action
+          perform_action: remote.turn_on
+          data:
+            activity: https://app.primevideo.com
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        name: France TV
+        icon: mdi:television-play
+        tap_action:
+          action: perform-action
+          perform_action: remote.turn_on
+          data:
+            activity: yatta://home
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none
+      - type: button
+        name: Arte
+        icon: mdi:alpha-a-box
+        tap_action:
+          action: perform-action
+          perform_action: remote.turn_on
+          data:
+            activity: arte://programs
+          target:
+            entity_id: remote.smart_tv_pro
+        hold_action:
+          action: none

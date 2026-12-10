@@ -3,11 +3,12 @@
   xsi:noNamespaceSchemaLocation="racepoint_component_profile.xsd"
   manufacturer="Hass" model="Energy_Monitor" alias="Hass Energy monitoring"
   device_class="Energy_Resource_monitor"
-  minimum_component_engine_version="10.2" rpm_xml_version="1.11">
+  minimum_component_engine_version="10.2" rpm_xml_version="1.13">
 
   <notes>
-
-
+    - 1.13 : compteur principal (TotalPower) + 4 prises (Chan1Power à Chan4Power).
+             Chaque valeur va dans sa propre variable grâce aux substitute_ids du proxy :
+             renseigner TotalPowerEntity et Chan1Entity à Chan4Entity (laisser vide une prise inutilisée).
   </notes>
   <control_interfaces preferred="ip">
     <ip port="8080" response_time_length_ms="50" protocol="tcp">
@@ -33,11 +34,20 @@
   <state_variable_list>
     <state_variable name="subscribe_all_events" owning_logical_component="Monitor" state_center_type="string" user_editable="yes">NO</state_variable>
     <state_variable name="state_filter" owning_logical_component="Monitor" state_center_type="string" state_center_binding="state_filter" user_editable="yes">state</state_variable>
-    <state_variable name="HassEntityId" owning_logical_component="Monitor" state_center_type="string" state_center_binding="HassEntityId" user_editable="yes">HassEntityId</state_variable>
+    <state_variable name="TotalPowerEntity" owning_logical_component="Monitor" state_center_type="string" state_center_binding="TotalPowerEntity" user_editable="yes">sensor.totalpower</state_variable>
+    <state_variable name="Chan1Entity" owning_logical_component="Monitor" state_center_type="string" state_center_binding="Chan1Entity" user_editable="yes"></state_variable>
+    <state_variable name="Chan2Entity" owning_logical_component="Monitor" state_center_type="string" state_center_binding="Chan2Entity" user_editable="yes"></state_variable>
+    <state_variable name="Chan3Entity" owning_logical_component="Monitor" state_center_type="string" state_center_binding="Chan3Entity" user_editable="yes"></state_variable>
+    <state_variable name="Chan4Entity" owning_logical_component="Monitor" state_center_type="string" state_center_binding="Chan4Entity" user_editable="yes"></state_variable>
+    <state_variable name="TotalPower" owning_logical_component="Monitor" state_center_type="integer" state_center_binding="TotalPower">0</state_variable>
+    <state_variable name="Chan1Power" owning_logical_component="Monitor" state_center_type="integer" state_center_binding="Chan1Power">0</state_variable>
+    <state_variable name="Chan2Power" owning_logical_component="Monitor" state_center_type="integer" state_center_binding="Chan2Power">0</state_variable>
+    <state_variable name="Chan3Power" owning_logical_component="Monitor" state_center_type="integer" state_center_binding="Chan3Power">0</state_variable>
+    <state_variable name="Chan4Power" owning_logical_component="Monitor" state_center_type="integer" state_center_binding="Chan4Power">0</state_variable>
     <state_variable name="CurrentEnergyModeName" state_center_binding="CurrentEnergyModeName" owning_logical_component="Monitor" state_center_type="string"></state_variable>
     <state_variable name="CurrentEnergyMode" state_center_binding="CurrentEnergyMode" owning_logical_component="Monitor" state_center_type="integer"></state_variable>
     <state_variable name="GraphType" state_center_binding="GraphType" owning_logical_component="Monitor" state_center_type="string">day</state_variable>
-    <state_variable name="GraphSelection" state_center_binding="GraphSelection" owning_logical_component="Monitor" state_center_type="string">Chan1Power</state_variable>
+    <state_variable name="GraphSelection" state_center_binding="GraphSelection" owning_logical_component="Monitor" state_center_type="string">TotalPower</state_variable>
   </state_variable_list>
 
   <logical_component logical_component_name="Monitor">
@@ -56,8 +66,7 @@
             <action name="resubscribe">
               <execute_action_after_delay ms_delay="100" action_name="SubscribeEvents" action_type="CUSTOM"></execute_action_after_delay>
               <execute_action_after_delay ms_delay="200" action_name="StateFilter" action_type="CUSTOM"></execute_action_after_delay>
-              <execute_action_after_delay ms_delay="300" action_name="SubscribeThermostatEntity" action_type="CUSTOM"></execute_action_after_delay>
-              <execute_action_after_delay ms_delay="400" action_name="SubscribeEntities" action_type="CUSTOM"></execute_action_after_delay>
+              <execute_action_after_delay ms_delay="300" action_name="SubstituteEntities" action_type="CUSTOM"></execute_action_after_delay>
             </action>
           </actions>
         </run_elements>
@@ -72,22 +81,54 @@
         </data>
       </status_message>
 
-      <status_message name="State">
+      <status_message name="TotalPower">
         <constant type="character">entity_id=</constant>
         <data type="character" terminator_type="character" terminator="&amp;">
           <update state="EntityID" type="string"></update>
         </data>
-        <constant type="character">substitute_id=</constant>
-        <data type="character" terminator_type="character" terminator="&amp;">
-          <update state="SubstituteID" type="string"></update>
+        <constant type="character">substitute_id=total&amp;parent_keys=&amp;attr_name=state&amp;attr_value=</constant>
+        <data type="character" terminator_type="end_of_data">
+          <update state="TotalPower" type="integer"></update>
         </data>
-        <constant type="character">parent_keys=</constant>
+      </status_message>
+      <status_message name="Chan1Power">
+        <constant type="character">entity_id=</constant>
         <data type="character" terminator_type="character" terminator="&amp;">
-          <update state="ParentKeys" type="string"></update>
+          <update state="EntityID" type="string"></update>
         </data>
-        <constant type="character">attr_name=state&amp;attr_value=</constant>
+        <constant type="character">substitute_id=chan1&amp;parent_keys=&amp;attr_name=state&amp;attr_value=</constant>
         <data type="character" terminator_type="end_of_data">
           <update state="Chan1Power" type="integer"></update>
+        </data>
+      </status_message>
+      <status_message name="Chan2Power">
+        <constant type="character">entity_id=</constant>
+        <data type="character" terminator_type="character" terminator="&amp;">
+          <update state="EntityID" type="string"></update>
+        </data>
+        <constant type="character">substitute_id=chan2&amp;parent_keys=&amp;attr_name=state&amp;attr_value=</constant>
+        <data type="character" terminator_type="end_of_data">
+          <update state="Chan2Power" type="integer"></update>
+        </data>
+      </status_message>
+      <status_message name="Chan3Power">
+        <constant type="character">entity_id=</constant>
+        <data type="character" terminator_type="character" terminator="&amp;">
+          <update state="EntityID" type="string"></update>
+        </data>
+        <constant type="character">substitute_id=chan3&amp;parent_keys=&amp;attr_name=state&amp;attr_value=</constant>
+        <data type="character" terminator_type="end_of_data">
+          <update state="Chan3Power" type="integer"></update>
+        </data>
+      </status_message>
+      <status_message name="Chan4Power">
+        <constant type="character">entity_id=</constant>
+        <data type="character" terminator_type="character" terminator="&amp;">
+          <update state="EntityID" type="string"></update>
+        </data>
+        <constant type="character">substitute_id=chan4&amp;parent_keys=&amp;attr_name=state&amp;attr_value=</constant>
+        <data type="character" terminator_type="end_of_data">
+          <update state="Chan4Power" type="integer"></update>
         </data>
       </status_message>
     </status_messages>
@@ -117,6 +158,12 @@
           <command></command>
         </command_interface>
       </action>
+      <action name="SetGraphSelectionTotal">
+        <update_state_variable name="GraphSelection" update_type="set" update_source="constant">TotalPower</update_state_variable>
+        <command_interface interface="ip">
+          <command></command>
+        </command_interface>
+      </action>
       <action name="SetGraphSelection1">
         <update_state_variable name="GraphSelection" update_type="set" update_source="constant">Chan1Power</update_state_variable>
         <command_interface interface="ip">
@@ -131,6 +178,13 @@
       </action>
       <action name="SetGraphSelection3">
         <update_state_variable name="GraphSelection" update_type="set" update_source="constant">Chan3Power</update_state_variable>
+        <command_interface interface="ip">
+          <command></command>
+        </command_interface>
+      </action>
+
+      <action name="SetGraphSelection4">
+        <update_state_variable name="GraphSelection" update_type="set" update_source="constant">Chan4Power</update_state_variable>
         <command_interface interface="ip">
           <command></command>
         </command_interface>
@@ -173,14 +227,24 @@
           </command>
         </command_interface>
       </action>
-      <action name="SubscribeEntities">
+      <!-- substitute_ids : le proxy abonne ces entités et renvoie substitute_id=chanN / total.
+           Une entité vide est ignorée (proxy 2.3.55 et suivants). -->
+      <action name="SubstituteEntities">
         <command_interface interface="ip">
           <command response_required="no">
+            <command_string type="character">substitute_ids,</command_string>
             <parameter_list>
-              <parameter parameter_data_type="character">subscribe_entity,</parameter>
-              <parameter parameter_data_type="character" state_variable="HassEntityId"></parameter>
+              <parameter parameter_data_type="character">chan1,</parameter>
+              <parameter parameter_data_type="character" state_variable="Chan1Entity"/>
+              <parameter parameter_data_type="character">,chan2,</parameter>
+              <parameter parameter_data_type="character" state_variable="Chan2Entity"/>
+              <parameter parameter_data_type="character">,chan3,</parameter>
+              <parameter parameter_data_type="character" state_variable="Chan3Entity"/>
+              <parameter parameter_data_type="character">,chan4,</parameter>
+              <parameter parameter_data_type="character" state_variable="Chan4Entity"/>
+              <parameter parameter_data_type="character">,total,</parameter>
+              <parameter parameter_data_type="character" state_variable="TotalPowerEntity"/>
             </parameter_list>
-            <delay ms_delay="50" />
           </command>
         </command_interface>
       </action>
