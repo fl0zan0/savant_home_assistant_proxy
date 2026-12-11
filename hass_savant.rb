@@ -134,6 +134,53 @@ module HassMessageParsingMethods
 
       update_hass_data(entity, parents, 'state', value) if value
       update_with_hash(entity, attributes, parents)     if attributes
+      track_climate(entity, entity, value, attributes, parents)
+    end
+  end
+
+  # Some climate entities (Midea, some Gree splits) never report hvac_action,
+  # so the thermostat profile never shows heating or cooling. For those, derive
+  # it from the mode, the setpoint and the room temperature. Only heating,
+  # cooling and idle are sent: the profiles map nothing else. An entity that
+  # reports hvac_action itself is left alone.
+  def track_climate(key, eid, state, attrs, parents)
+    return unless key.to_s.start_with?('climate.')
+
+    @climate ||= {}
+    c = (@climate[key] ||= {})
+    c[:mode] = state.to_s.downcase if state
+    if attrs.is_a?(Hash)
+      c[:native] = true if attrs.key?('hvac_action')
+      %w[current_temperature temperature target_temp_low target_temp_high].each do |k|
+        c[k] = attrs[k] if attrs.key?(k)
+      end
+    end
+    return if c[:native]
+
+    action = derived_hvac_action(c)
+    return if action == c[:sent]
+
+    c[:sent] = action
+    update_hass_data(eid, parents + ['hvac_action'], 'hvac_action', action)
+  end
+
+  def derived_hvac_action(c)
+    num = ->(v) { v.nil? ? nil : (Float(v) rescue nil) }
+    cur  = num.(c['current_temperature'])
+    set  = num.(c['temperature'])
+    low  = num.(c['target_temp_low']) || set
+    high = num.(c['target_temp_high']) || set
+    return 'idle' unless cur
+
+    case c[:mode]
+    when 'cool', 'dry' then set && cur > set ? 'cooling' : 'idle'
+    when 'heat'        then set && cur < set ? 'heating' : 'idle'
+    when 'auto', 'heat_cool'
+      if high && cur > high then 'cooling'
+      elsif low && cur < low then 'heating'
+      else 'idle'
+      end
+    else 'idle'
     end
   end
 
@@ -155,6 +202,7 @@ module HassMessageParsingMethods
     eid = message['entity_id']
     return unless eid
 
+    ha_eid = eid
     # Possible ID substitution
     eid = @substitute_id.key(eid) || eid
 
@@ -167,6 +215,7 @@ module HassMessageParsingMethods
     case atr
     when Hash
       update_with_hash(eid, atr, parents + ['attributes'])
+      track_climate(ha_eid, eid, message['state'], atr, parents + ['attributes'])
     when Array
       update_with_array(eid, atr, parents + ['attributes'])
     end
@@ -928,7 +977,10 @@ class Hass
   def handle_hash(message)
     case message['type']
     when 'auth_required' then send_auth
-    when 'event' then parse_event(message['event'])
+    when 'event'
+      return restart_websocket if @started_sub_id && message['id'] == @started_sub_id
+
+      parse_event(message['event'])
     when 'result' then parse_result(message)
     when 'auth_ok' then auth_ok
     when 'pong' then to_savant("#{message['id']},pong,#{Time.now}")
@@ -965,6 +1017,7 @@ class Hass
     @authed_queue.each { |h| send_json(h) }
     @authed_queue = []
     resubscribe
+    watch_ha_started
     LOG.info([:authorization_complete])
     add_timeout(proc { to_savant("hass_websocket_connected,#{Time.now}") } , 5)
   end
@@ -977,6 +1030,29 @@ class Hass
       subscribe_entities(@wanted_entities.to_a)
     end
     subscribe_events if @wanted_events
+  end
+
+  # Home Assistant opens its websocket before every integration is loaded. The
+  # subscriptions made then can miss late entities (Midea climate...), whose
+  # state then never reaches Savant. HA fires homeassistant_started once it is
+  # fully up: on that event, reconnect so every subscription is made again.
+  def watch_ha_started
+    send_json(type: 'subscribe_events', event_type: 'homeassistant_started')
+    @started_sub_id = @id
+  end
+
+  def restart_websocket
+    return if @reconnecting
+
+    LOG.info([:homeassistant_started, :resubscribing_on_new_websocket])
+    @started_sub_id = nil
+    old = @hass_ws
+    reconnect_websocket
+    begin
+      old&.close
+    rescue StandardError => e
+      LOG.debug([:old_websocket_close_error, e.message])
+    end
   end
 
   def to_savant(*message)
